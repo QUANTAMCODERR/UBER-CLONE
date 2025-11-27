@@ -78,3 +78,57 @@ curl -X POST "http://localhost:3000/users/register" \
 ```
 
 If you intended a different path (for example `/users/registers`), confirm and I can add documentation for that route as well — the code currently defines `/register` on the user router.
+
+## Login Endpoint
+
+**Endpoint**: `POST /users/login`
+
+**Description**: Authenticates a user using email and password. On successful login the endpoint returns a JWT and the authenticated user object (password is not returned).
+
+**Headers**:
+- `Content-Type: application/json`
+
+**Request Body** (application/json):
+
+- `email` (string) — required, must be a valid email
+- `password` (string) — required, minimum 6 characters
+
+Example request body:
+
+```json
+{
+  "email": "tushar@example.com",
+  "password": "secret123"
+}
+```
+
+**Validation rules (as implemented)**:
+- `body('email').isEmail()` — must be a valid email
+- `body('password').isLength({ min: 6 })` — password minimum 6 chars
+
+**Responses**:
+- `200 OK` — authentication successful. Response JSON:
+
+```json
+{
+  "token": "<jwt-token>",
+  "user": { /* authenticated user object (password excluded) */ }
+}
+```
+
+- `400 Bad Request` — validation failed. Response contains `errors` array from `express-validator`.
+- `401 Unauthorized` — invalid email or password.
+- `500 Internal Server Error` — unexpected server error.
+
+**Notes / Implementation details**:
+- During login the controller fetches the user with `.select('+password')` to compare the hashed password.
+- After successful password verification a JWT is created with `user.generateAuthToken()`.
+- Returned `user` objects exclude the password field because the schema sets `password: { select: false }`.
+
+**Example cURL**:
+
+```bash
+curl -X POST "http://localhost:3000/users/login" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"tushar@example.com","password":"secret123"}'
+```
