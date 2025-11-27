@@ -132,3 +132,69 @@ curl -X POST "http://localhost:3000/users/login" \
   -H "Content-Type: application/json" \
   -d '{"email":"tushar@example.com","password":"secret123"}'
 ```
+
+## Profile Endpoint
+
+**Endpoint**: `GET /users/profile`
+
+**Description**: Returns the authenticated user's profile. This route is protected and requires a valid JWT (sent via cookie or `Authorization: Bearer <token>` header). The middleware attaches the user object to `req.user`.
+
+**Headers**:
+- `Authorization: Bearer <jwt-token>` (or the `token` cookie if cookies are used)
+
+**Request**: No body required.
+
+**Responses**:
+- `200 OK` — returns the authenticated user object:
+
+```json
+{
+  "user": { /* user object without password */ }
+}
+```
+
+- `401 Unauthorized` — missing or invalid token.
+- `500 Internal Server Error` — unexpected server error.
+
+**Notes**:
+- The route uses the auth middleware (`authMiddleware.authUser`) to validate the JWT and load the user.
+
+**Example cURL**:
+
+```bash
+curl -X GET "http://localhost:3000/users/profile" \
+  -H "Authorization: Bearer <jwt-token>"
+```
+
+## Logout Endpoint
+
+**Endpoint**: `GET /users/logout`
+
+**Description**: Logs the user out by clearing the `token` cookie (if present) and adding the token to a blacklist collection so it cannot be reused. This route is protected — the request must include a valid JWT.
+
+**Headers**:
+- `Authorization: Bearer <jwt-token>` (or `token` cookie)
+
+**Request**: No body required.
+
+**Responses**:
+- `200 OK` — logout successful. Response JSON:
+
+```json
+{
+  "message": "Logged out successfully"
+}
+```
+
+- `401 Unauthorized` — missing or invalid token.
+- `500 Internal Server Error` — unexpected server error.
+
+**Notes**:
+- The controller clears the `token` cookie and creates a record in `blacklistToken` so the token can no longer be used.
+
+**Example cURL**:
+
+```bash
+curl -X GET "http://localhost:3000/users/logout" \
+  -H "Authorization: Bearer <jwt-token>"
+```
