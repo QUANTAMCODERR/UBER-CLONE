@@ -1,27 +1,45 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { Link } from "react-router-dom";
+import axios from "axios";
+import { UserDataContext } from "../context/UserContext"; // ✅ FIXED
+import { useNavigate } from "react-router-dom";
 
 const UserSignup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [userData, setUserData] = useState({});
 
-  const submitHandler = (e) => {
+  const navigate = useNavigate();
+
+  // ✅ Use the REAL context
+  const { user, setUser } = useContext(UserDataContext);
+
+  const submitHandler = async (e) => {
     e.preventDefault();
 
-    const data = {
-      fullName: {
-        firstName,
-        lastName,
+    const newUser = {
+      fullname: {
+        firstname: firstName,
+        lastname: lastName,
       },
       email,
       password,
     };
 
-    setUserData(data);
-    console.log(data);
+    console.log("Base URL:", import.meta.env.VITE_BASE_URL);
+
+    const response = await axios.post(
+      `${import.meta.env.VITE_BASE_URL}/users/register`,
+      newUser
+    );
+
+    if (response.status === 201) {
+      const data = response.data;
+      setUser(data.user); // Save to global context
+      localStorage.setItem('token', data.token); // Save token to localStorage
+      navigate("/home");
+    }
 
     setEmail("");
     setPassword("");
@@ -61,7 +79,9 @@ const UserSignup = () => {
             />
           </div>
 
-          <h3 className="text-sm font-semibold mt-5 mb-2">What's your email?</h3>
+          <h3 className="text-sm font-semibold mt-5 mb-2">
+            What's your email?
+          </h3>
           <input
             className="bg-gray-200 rounded px-4 py-2 w-full mb-5 placeholder:text-xs placeholder:font-semibold"
             type="email"
@@ -85,7 +105,7 @@ const UserSignup = () => {
             className="bg-gray-900 text-white font-semibold rounded px-4 py-2 w-full mb-3"
             type="submit"
           >
-            SignUp
+            Create Account
           </button>
 
           <p className="text-center mb-4">
@@ -99,7 +119,8 @@ const UserSignup = () => {
 
       <div>
         <p className="text-xs mb-5 text-center">
-          By continuing, you agree to emails, including by autodialer, WhatsApp, or texts from Uber and its affiliates.
+          By continuing, you agree to emails, including by autodialer, WhatsApp,
+          or texts from Uber and its affiliates.
         </p>
       </div>
     </div>

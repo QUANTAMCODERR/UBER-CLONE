@@ -2,7 +2,7 @@ import React from 'react'
 import bgImage from '../assets/image.png'
 import { Link } from 'react-router-dom'
 
-const Home = () => {
+const Start = () => {
   return (
     <div>
       <div
@@ -26,4 +26,4 @@ const Home = () => {
   )
 }
 
-export default Home
+export default Start
