@@ -12,6 +12,7 @@ import UserLogout from "./pages/UserLogout.jsx";
 import CapatainHome from "./pages/CapatainHome.jsx";
 import CaptainProtectedWrapper from "./pages/CapatainProtectedWrapper.jsx";
 import CaptainLogout from "./pages/CaptainLogout.jsx";
+import Riding from "./pages/Riding.jsx";
 
 const App = () => {
   const ans = useContext(UserDataContext);
@@ -24,6 +25,7 @@ const App = () => {
         {/* Public Routes */}
         <Route path="/" element={<Start />} />
         <Route path="/login" element={<UserLogin />} />
+        <Route path="/riding" element={<Riding />} />
         <Route path="/signup" element={<UserSignup />} />
         <Route path="/captain-login" element={<CaptainLogin />} />
         <Route path="/captain-signup" element={<CaptainSignup />} />
